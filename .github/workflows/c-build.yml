@@ -1,0 +1,38 @@
+name: C Build and Test
+
+on:
+  push:
+    branches:
+      - '**' # Runs on every branch push (equivalent to Bitbucket's 'default')
+    tags:
+      - 'v*' # Runs on tags starting with 'v' (equivalent to Bitbucket's 'tags: v*')
+
+jobs:
+  build-and-test:
+    # Conditional job name matching your Bitbucket step names
+    name: ${{ startsWith(github.ref, 'refs/tags/v') && 'Release Build' || 'Build and Test C Projects' }}
+    runs-on: ubuntu-latest
+    container:
+      image: gcc:14
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y make
+
+      - name: Build and Test
+        run: |
+          make clean
+          make all
+          make test
+          make smoke-test
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-output-${{ github.ref_name }}
+          path: build/**

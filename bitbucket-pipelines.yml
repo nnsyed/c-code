@@ -1,0 +1,30 @@
+image: gcc:14
+
+pipelines:
+  # Runs automatically on every branch push unless specified by a specific branch rule.
+  default:
+    - step:
+        name: Build and Test C Projects
+        script:
+          - apt-get update
+          - apt-get install -y make
+          - make clean
+          - make all
+          - make test
+          - make smoke-test
+        artifacts:
+          - build/**
+
+  tags:
+    'v*':
+      - step:
+          name: Release Build
+          script:
+            - apt-get update
+            - apt-get install -y make
+            - make clean
+            - make all
+            - make test
+            - make smoke-test
+          artifacts:
+            - build/**
